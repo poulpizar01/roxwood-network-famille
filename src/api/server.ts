@@ -29,14 +29,14 @@
  * Démarré depuis `index.ts` une fois le bot connecté (`clientReady`) : les
  * routes de données n'ont besoin que de la base (déjà prête après
  * `configStore.reload()`/`guildRegistry.warmCorsCache()`), mais
- * `/auth/retour` a besoin du client Discord pour résoudre les rôles de
+ * `/auth/callback` a besoin du client Discord pour résoudre les rôles de
  * l'utilisateur qui se connecte.
  */
 import express from 'express';
 import cors from 'cors';
 import rateLimit from 'express-rate-limit';
 import type { Client } from 'discord.js';
-import { assertAuthEnv, handleLogin, handleRelayReturn, requireAuth } from './auth';
+import { assertAuthEnv, handleLogin, handleCallback, requireAuth } from './auth';
 import { prisma } from '../db';
 import * as guildRegistry from '../guild-registry';
 import stocksRouter from './routes/stocks';
@@ -118,7 +118,7 @@ export function startApiServer(client: Client): void {
   });
 
   app.get('/auth/login', authLimiter, handleLogin);
-  app.get('/auth/retour', authLimiter, handleRelayReturn(client));
+  app.get('/auth/callback', authLimiter, handleCallback(client));
 
   const api = express.Router();
   // Réponses propres à un membre (paie, taxes avec mot de passe…) : jamais
